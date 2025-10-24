@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad 134 - Loop Variable Animation | String Pattern Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header h2 {
+            font-size: 1.5rem;
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .code-panel {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border: 2px solid #333;
+        }
+
+        .code-panel h3 {
+            color: #00ff00;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            transition: all 0.5s ease;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .code-line.inactive {
+            color: #666;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .code-line.active {
+            color: #00ff00;
+            background: rgba(0, 255, 0, 0.15);
+            border-left-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            animation: codeHighlight 1s ease;
+            transform: scale(1.02);
+        }
+
+        .code-line.executed {
+            color: #87ceeb;
+            background: rgba(135, 206, 235, 0.1);
+            border-left-color: #87ceeb;
+        }
+
+        @keyframes codeHighlight {
+            0% { transform: translateX(-10px) scale(1); }
+            50% { transform: translateX(0) scale(1.02); }
+            100% { transform: translateX(0) scale(1.02); }
+        }
+
+        .line-number {
+            color: #555;
+            margin-right: 15px;
+            min-width: 25px;
+            font-weight: bold;
+        }
+
+        .animation-panel {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .animation-panel h3 {
+            color: #5e72e4;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #5e72e4;
+            padding-bottom: 10px;
+        }
+
+        .input-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #5e72e4;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #5e72e4;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .variables-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .variable-box {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            transition: all 0.5s ease;
+            border: 3px solid transparent;
+        }
+
+        .variable-box.active {
+            background: #e74c3c;
+            border-color: #c0392b;
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(231, 76, 60, 0.6);
+            animation: variablePulse 1.5s ease;
+        }
+
+        .variable-box.changed {
+            background: #27ae60;
+            border-color: #229954;
+            animation: variableUpdate 1s ease;
+        }
+
+        @keyframes variablePulse {
+            0%, 100% { transform: scale(1.1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes variableUpdate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.15) rotate(2deg); }
+            75% { transform: scale(1.15) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .variable-name {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #ecf0f1;
+        }
+
+        .variable-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .string-visualization {
+            margin: 25px 0;
+        }
+
+        .string-container {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .char-box {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.6s ease;
+            margin: 2px;
+            cursor: pointer;
+        }
+
+        .char-box.normal {
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: 2px solid #bdc3c7;
+        }
+
+        .char-box.current {
+            background: #3498db;
+            color: white;
+            border: 3px solid #2980b9;
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.7);
+            animation: currentChar 1s ease;
+        }
+
+        .char-box.next {
+            background: #9b59b6;
+            color: white;
+            border: 3px solid #8e44ad;
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(155, 89, 182, 0.7);
+            animation: nextChar 1s ease;
+        }
+
+        .char-box.match {
+            background: #27ae60;
+            color: white;
+            border: 3px solid #229954;
+            animation: matchFound 1.5s ease;
+            box-shadow: 0 0 25px rgba(39, 174, 96, 0.8);
+        }
+
+        .char-box.processed {
+            background: #95a5a6;
+            color: #7f8c8d;
+            opacity: 0.6;
+        }
+
+        @keyframes currentChar {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1.2); }
+        }
+
+        @keyframes nextChar {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1.15); }
+        }
+
+        @keyframes matchFound {
+            0%, 100% { transform: scale(1.1); }
+            25% { transform: scale(1.4) rotate(5deg); }
+            75% { transform: scale(1.4) rotate(-5deg); }
+        }
+
+        .index-label {
+            position: absolute;
+            top: -22px;
+            font-size: 0.7rem;
+            color: #666;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: normal;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .step-info {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .output-section {
+            background: rgba(39, 174, 96, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.3);
+        }
+
+        .final-result {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .explanation-box {
+            background: #f8f9fa;
+            border-left: 5px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .squad-badge {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .char-box {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="squad-badge">🎯 SQUAD 134 TRAINING</div>
+            <h1>🔍 Loop Variable Animation Training</h1>
+            <h2>Master String Pattern Detection with Live Animation</h2>
+            <p>Watch how variables change step-by-step inside loops!</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label>🎯 Enter your test string (letters only):</label>
+                <input type="text" id="stringInput" placeholder="HeLLoWorld" value="HeLLoWorld">
+            </div>
+            <button class="btn-primary" onclick="initializeDemo()">🚀 Start Squad 134 Training</button>
+        </div>
+
+        <div class="main-content">
+            <!-- Code Execution Panel -->
+            <div class="code-panel">
+                <h3>💻 Python Code Execution</h3>
+                
+                <div class="code-line inactive" id="line-0">
+                    <span class="line-number">1</span>
+                    <span>s = input().strip()</span>
+                </div>
+                
+                <div class="code-line inactive" id="line-1">
+                    <span class="line-number">2</span>
+                    <span>count = 0</span>
+                </div>
+                
+                <div class="code-line inactive" id="line-2">
+                    <span class="line-number">3</span>
+                    <span>for i in range(len(s) - 1):</span>
+                </div>
+                
+                <div class="code-line inactive" id="line-3">
+                    <span class="line-number">4</span>
+                    <span>&nbsp;&nbsp;&nbsp;&nbsp;if s[i].islower() and s[i + 1].isupper():</span>
+                </div>
+                
+                <div class="code-line inactive" id="line-4">
+                    <span class="line-number">5</span>
+                    <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count += 1</span>
+                </div>
+                
+                <div class="code-line inactive" id="line-5">
+                    <span class="line-number">6</span>
+                    <span>print(count)</span>
+                </div>
+
+                <div class="step-info" id="stepInfo">
+                    Click "Start Squad 134 Training" to begin the animation!
+                </div>
+            </div>
+
+            <!-- Animation Panel -->
+            <div class="animation-panel">
+                <h3>🎬 Live Variable Animation</h3>
+                
+                <div class="status-display" id="statusDisplay">
+                    Ready for Squad 134 Training! Enter your string and start learning! 🎯
+                </div>
+
+                <!-- Variables Display -->
+                <div class="variables-display">
+                    <div class="variable-box" id="sVar">
+                        <div class="variable-name">String (s)</div>
+                        <div class="variable-value" id="sValue">""</div>
+                    </div>
+                    <div class="variable-box" id="iVar">
+                        <div class="variable-name">Index (i)</div>
+                        <div class="variable-value" id="iValue">-</div>
+                    </div>
+                    <div class="variable-box" id="countVar">
+                        <div class="variable-name">Count</div>
+                        <div class="variable-value" id="countValue">0</div>
+                    </div>
+                    <div class="variable-box" id="currentCharVar">
+                        <div class="variable-name">s[i]</div>
+                        <div class="variable-value" id="currentCharValue">-</div>
+                    </div>
+                    <div class="variable-box" id="nextCharVar">
+                        <div class="variable-name">s[i+1]</div>
+                        <div class="variable-value" id="nextCharValue">-</div>
+                    </div>
+                </div>
+
+                <!-- String Visualization -->
+                <div class="string-visualization">
+                    <div class="string-container" id="stringContainer">
+                        <!-- Characters will be generated here -->
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-success" onclick="nextStep()" id="nextBtn" disabled>➡️ Next Step</button>
+                    <button class="btn-warning" onclick="autoRun()" id="autoBtn" disabled>⚡ Auto Run</button>
+                    <button class="btn-info" onclick="prevStep()" id="prevBtn" disabled>⬅️ Previous Step</button>
+                    <button class="btn-danger" onclick="resetDemo()">🔄 Reset Training</button>
+                </div>
+
+                <div class="output-section" id="outputSection">
+                    <h3>🎉 Squad 134 Training Complete!</h3>
+                    <div class="final-result" id="finalResult">Final Count: 0</div>
+                    <p>Excellent work! You've mastered loop variable tracking!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-box">
+            <h3>🎯 Squad 134 Learning Objectives:</h3>
+            <ul>
+                <li><strong>Variable Tracking:</strong> Watch how <code>i</code>, <code>count</code>, <code>s[i]</code>, and <code>s[i+1]</code> change</li>
+                <li><strong>Loop Understanding:</strong> See how <code>for i in range(len(s) - 1)</code> works</li>
+                <li><strong>Condition Logic:</strong> Understand <code>islower()</code> and <code>isupper()</code> methods</li>
+                <li><strong>Pattern Recognition:</strong> Identify lowercase-to-uppercase transitions</li>
+                <li><strong>Debugging Skills:</strong> Step through code execution line by line</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let inputString = "";
+        let currentStep = 0;
+        let count = 0;
+        let currentIndex = -1;
+        let isRunning = false;
+        let autoRunning = false;
+        let executionHistory = [];
+
+        function initializeDemo() {
+            const input = document.getElementById('stringInput').value.trim();
+            
+            if (!input) {
+                alert("Squad 134! Please enter a string to analyze!");
+                return;
+            }
+            
+            if (!/^[a-zA-Z]+$/.test(input)) {
+                alert("Squad 134! Please enter only letters (no numbers or special characters)!");
+                return;
+            }
+            
+            inputString = input;
+            currentStep = 0;
+            count = 0;
+            currentIndex = -1;
+            isRunning = true;
+            executionHistory = [];
+            
+            // Save initial state
+            saveState();
+            
+            visualizeString();
+            resetCodeLines();
+            updateVariables();
+            
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('autoBtn').disabled = false;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('statusDisplay').textContent = 
+                `Squad 134! String "${inputString}" loaded. Ready to trace variables! Click "Next Step" to begin.`;
+            document.getElementById('outputSection').style.display = 'none';
+            
+            // Highlight first line
+            setTimeout(() => {
+                document.getElementById('line-0').className = 'code-line active';
+                document.getElementById('stepInfo').textContent = 
+                    `Step ${currentStep + 1}: Reading input string "${inputString}"`;
+            }, 500);
+        }
+
+        function saveState() {
+            executionHistory.push({
+                step: currentStep,
+                count: count,
+                currentIndex: currentIndex,
+                status: document.getElementById('statusDisplay').textContent
+            });
+        }
+
+        function visualizeString() {
+            const container = document.getElementById('stringContainer');
+            container.innerHTML = '';
+            
+            [...inputString].forEach((char, index) => {
+                const charBox = document.createElement('div');
+                charBox.className = 'char-box normal';
+                charBox.id = `char-${index}`;
+                charBox.innerHTML = `
+                    <div class="index-label">[${index}]</div>
+                    ${char}
+                `;
+                container.appendChild(charBox);
+            });
+        }
+
+        function resetCodeLines() {
+            for (let i = 0; i <= 5; i++) {
+                document.getElementById(`line-${i}`).className = 'code-line inactive';
+            }
+        }
+
+        function updateVariables() {
+            document.getElementById('sValue').textContent = `"${inputString}"`;
+            document.getElementById('iValue').textContent = currentIndex >= 0 ? currentIndex : '-';
+            document.getElementById('countValue').textContent = count;
+            
+            if (currentIndex >= 0 && currentIndex < inputString.length) {
+                document.getElementById('currentCharValue').textContent = `"${inputString[currentIndex]}"`;
+                document.getElementById('currentCharVar').className = 'variable-box active';
+            } else {
+                document.getElementById('currentCharValue').textContent = '-';
+                document.getElementById('currentCharVar').className = 'variable-box';
+            }
+            
+            if (currentIndex >= 0 && currentIndex + 1 < inputString.length) {
+                document.getElementById('nextCharValue').textContent = `"${inputString[currentIndex + 1]}"`;
+                document.getElementById('nextCharVar').className = 'variable-box active';
+            } else {
+                document.getElementById('nextCharValue').textContent = '-';
+                document.getElementById('nextCharVar').className = 'variable-box';
+            }
+            
+            // Reset variable highlights after animation
+            setTimeout(() => {
+                document.querySelectorAll('.variable-box').forEach(box => {
+                    if (box.className.includes('active')) {
+                        box.className = 'variable-box';
+                    }
+                });
+            }, 1500);
+        }
+
+        function highlightCurrentChars() {
+            // Reset all character highlighting
+            document.querySelectorAll('.char-box').forEach(box => {
+                box.className = 'char-box normal';
+            });
+            
+            if (currentIndex >= 0) {
+                const currentChar = document.getElementById(`char-${currentIndex}`);
+                const nextChar = document.getElementById(`char-${currentIndex + 1}`);
+                
+                if (currentChar) currentChar.className = 'char-box current';
+                if (nextChar) nextChar.className = 'char-box next';
+                
+                // Mark processed characters
+                for (let i = 0; i < currentIndex; i++) {
+                    document.getElementById(`char-${i}`).className = 'char-box processed';
+                }
+            }
+        }
+
+        function nextStep() {
+            if (!isRunning) return;
+            
+            currentStep++;
+            
+            // Mark previous line as executed
+            if (currentStep > 1) {
+                const prevLineIndex = Math.min(currentStep - 2, 5);
+                document.getElementById(`line-${prevLineIndex}`).className = 'code-line executed';
+            }
+            
+            saveState();
+            
+            if (currentStep === 1) {
+                // Step 1: Initialize count = 0
+                document.getElementById('line-1').className = 'code-line active';
+                document.getElementById('stepInfo').textContent = 
+                    `Step ${currentStep + 1}: Initialize counter to 0`;
+                document.getElementById('statusDisplay').textContent = 
+                    `Squad 134! Counter initialized. Ready to start loop!`;
+                
+            } else if (currentStep === 2) {
+                // Step 2: Start loop
+                currentIndex = 0;
+                document.getElementById('line-2').className = 'code-line active';
+                document.getElementById('stepInfo').textContent = 
+                    `Step ${currentStep + 1}: Starting loop with i = ${currentIndex}`;
+                document.getElementById('statusDisplay').textContent = 
+                    `Squad 134! Loop started! Checking i = ${currentIndex} through ${inputString.length - 2}`;
+                updateVariables();
+                highlightCurrentChars();
+                
+            } else if (currentStep > 2 && currentIndex < inputString.length - 1) {
+                // Loop execution steps
+                if ((currentStep - 2) % 2 === 1) {
+                    // Check condition
+                    document.getElementById('line-3').className = 'code-line active';
+                    const currentChar = inputString[currentIndex];
+                    const nextChar = inputString[currentIndex + 1];
+                    const isLower = currentChar === currentChar.toLowerCase();
+                    const isUpper = nextChar === nextChar.toUpperCase();
+                    const isMatch = isLower && isUpper;
+                    
+                    document.getElementById('stepInfo').textContent = 
+                        `Step ${currentStep + 1}: Checking if "${currentChar}".islower() AND "${nextChar}".isupper()`;
+                    document.getElementById('statusDisplay').textContent = 
+                        `Squad 134! "${currentChar}" is ${isLower ? 'lowercase' : 'uppercase'}, "${nextChar}" is ${isUpper ? 'uppercase' : 'lowercase'}. Match: ${isMatch ? 'YES!' : 'NO'}`;
+                    
+                    if (isMatch) {
+                        document.getElementById(`char-${currentIndex}`).className = 'char-box match';
+                        document.getElementById(`char-${currentIndex + 1}`).className = 'char-box match';
+                    }
+                    
+                } else {
+                    // Execute increment or continue
+                    const currentChar = inputString[currentIndex];
+                    const nextChar = inputString[currentIndex + 1];
+                    const isMatch = currentChar === currentChar.toLowerCase() && 
+                                   nextChar === nextChar.toUpperCase();
+                    
+                    if (isMatch) {
+                        document.getElementById('line-4').className = 'code-line active';
+                        count++;
+                        document.getElementById('countVar').className = 'variable-box changed';
+                        document.getElementById('stepInfo').textContent = 
+                            `Step ${currentStep + 1}: Match found! Incrementing count to ${count}`;
+                        document.getElementById('statusDisplay').textContent = 
+                            `Squad 134! Pattern found at position ${currentIndex}! Count increased to ${count}! 🎉`;
+                    } else {
+                        document.getElementById('stepInfo').textContent = 
+                            `Step ${currentStep + 1}: No match. Moving to next position.`;
+                        document.getElementById('statusDisplay').textContent = 
+                            `Squad 134! No pattern at position ${currentIndex}. Continue searching...`;
+                    }
+                    
+                    currentIndex++;
+                    updateVariables();
+                    
+                    if (currentIndex < inputString.length - 1) {
+                        highlightCurrentChars();
+                        // Prepare next iteration
+                        setTimeout(() => {
+                            document.getElementById('line-2').className = 'code-line active';
+                        }, 1000);
+                    }
+                }
+                
+            } else {
+                // End of loop - show result
+                document.getElementById('line-5').className = 'code-line active';
+                document.getElementById('stepInfo').textContent = 
+                    `Step ${currentStep + 1}: Loop complete! Printing final result: ${count}`;
+                document.getElementById('statusDisplay').textContent = 
+                    `Squad 134 Training Complete! Final count: ${count} patterns found! 🏆`;
+                
+                document.getElementById('outputSection').style.display = 'block';
+                document.getElementById('finalResult').textContent = `Final Count: ${count}`;
+                
+                document.getElementById('nextBtn').disabled = true;
+                document.getElementById('autoBtn').disabled = true;
+                isRunning = false;
+            }
+            
+            // Update prev button
+            document.getElementById('prevBtn').disabled = executionHistory.length <= 1;
+        }
+
+        function prevStep() {
+            if (executionHistory.length <= 1) return;
+            
+            // Remove current state
+            executionHistory.pop();
+            
+            // Restore previous state
+            const prevState = executionHistory[executionHistory.length - 1];
+            currentStep = prevState.step;
+            count = prevState.count;
+            currentIndex = prevState.currentIndex;
+            
+            // Reset UI
+            resetCodeLines();
+            updateVariables();
+            highlightCurrentChars();
+            
+            document.getElementById('statusDisplay').textContent = prevState.status;
+            document.getElementById('stepInfo').textContent = 
+                `Stepped back to Step ${currentStep + 1}`;
+            
+            // Enable/disable buttons
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('autoBtn').disabled = false;
+            document.getElementById('prevBtn').disabled = executionHistory.length <= 1;
+            document.getElementById('outputSection').style.display = 'none';
+            
+            isRunning = true;
+        }
+
+        function autoRun() {
+            if (autoRunning) return;
+            
+            autoRunning = true;
+            document.getElementById('autoBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('prevBtn').disabled = true;
+            
+            const runStep = () => {
+                if (isRunning) {
+                    nextStep();
+                    setTimeout(runStep, 2000);
+                } else {
+                    autoRunning = false;
+                    document.getElementById('prevBtn').disabled = executionHistory.length <= 1;
+                }
+            };
+            
+            runStep();
+        }
+
+        function resetDemo() {
+            isRunning = false;
+            autoRunning = false;
+            currentStep = 0;
+            count = 0;
+            currentIndex = -1;
+            executionHistory = [];
+            
+            resetCodeLines();
+            document.getElementById('stringContainer').innerHTML = '';
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('autoBtn').disabled = true;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('outputSection').style.display = 'none';
+            
+            document.getElementById('statusDisplay').textContent = 
+                'Ready for Squad 134 Training! Enter your string and start learning! 🎯';
+            document.getElementById('stepInfo').textContent = 
+                'Click "Start Squad 134 Training" to begin the animation!';
+            
+            // Reset variable displays
+            document.getElementById('sValue').textContent = '""';
+            document.getElementById('iValue').textContent = '-';
+            document.getElementById('countValue').textContent = '0';
+            document.getElementById('currentCharValue').textContent = '-';
+            document.getElementById('nextCharValue').textContent = '-';
+            
+            // Reset variable box styles
+            document.querySelectorAll('.variable-box').forEach(box => {
+                box.className = 'variable-box';
+            });
+        }
+
+        // Allow Enter key to start demo
+        document.getElementById('stringInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                initializeDemo();
+            }
+        });
+
+        // Initialize with welcome message
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('statusDisplay').textContent = 
+                '🎯 Welcome Squad 134! Ready to master loop variable tracking? Enter a string and let\'s begin!';
+        });
+    </script>
+</body>
+</html>
